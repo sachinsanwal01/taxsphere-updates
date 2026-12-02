@@ -2,6 +2,15 @@
  "title": "New Context",
  "items": [
   {
+   "id": "gst-reg",
+   "date": "2026-12-02",
+   "emoji": "🏛️",
+   "title": "GST Registration Guide",
+   "text": "Check in 30 seconds if you need GST registration, see why it matters and how to apply step by step.",
+   "link": "#/returns/gstreg",
+   "cta": "Open the guide"
+  },
+  {
    "id": "rent-noc",
    "date": "2026-11-27",
    "emoji": "🏠",

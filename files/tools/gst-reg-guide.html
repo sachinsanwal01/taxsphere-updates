@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<script>/*semi-gate: paid reports in TaxSphere (asks the app before a download/export)*/(function(){var P=window.parent;if(!P||P===window)return;
+var INAPP=/; wv\)/.test(navigator.userAgent),hasB=function(o){try{return !!(o&&o.AndroidBridge&&typeof o.AndroidBridge.saveFile!=="undefined");}catch(e){return false;}};
+if(INAPP&&!hasB(window)){var pb=null;try{pb=hasB(P)?P.AndroidBridge:null;}catch(e){}
+  window.AndroidBridge=pb||{saveFile:function(n,m,t){P.postMessage({semi:"save",name:String(n),mime:String(m||"text/plain"),text:String(t)},"*");}};}
+if(INAPP){var vb=function(a){var h=a.getAttribute("href")||"";if(!/^(blob|data):/.test(h))return false;var nm=a.getAttribute("download")||"download.txt";
+    fetch(h).then(function(r){return r.blob();}).then(function(b){return b.text().then(function(t){window.AndroidBridge.saveFile(nm,b.type||"text/plain",t);});}).catch(function(){});return true;};
+  document.addEventListener("click",function(ev){var a=ev.target&&ev.target.closest&&ev.target.closest("a[href]");if(a&&vb(a)){ev.preventDefault();ev.stopPropagation();}},true);
+  var oc0=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){if(vb(this))return;return oc0.call(this);};}var on=false,n=0,Q={};
+function ask(go){var id=++n;Q[id]=go;try{P.postMessage({semi:"export",id:id},"*");}catch(e){delete Q[id];go();}}
+addEventListener("message",function(e){var d=e.data;if(e.source!==P||!d||typeof d!=="object")return;if("semiGate" in d)on=!!d.semiGate;
+if("semiExportOk" in d){var f=Q[d.id];delete Q[d.id];if(f&&d.semiExportOk)f();}});
+try{P.postMessage({semi:"gatehello"},"*");}catch(e){}
+var B=window.AndroidBridge;if(B&&typeof B.saveFile==="function"){var o=B.saveFile,w=function(a,b,c){if(!on||window.__noGate)return o.call(B,a,b,c);ask(function(){o.call(B,a,b,c);});};
+try{B.saveFile=w;}catch(e){}if(B.saveFile!==w){var W={};try{for(var k in B){try{W[k]=typeof B[k]==="function"?B[k].bind(B):B[k];}catch(e){}}}catch(e){}W.saveFile=w;
+try{window.AndroidBridge=W;}catch(e){}if(window.AndroidBridge!==W){try{Object.defineProperty(window,"AndroidBridge",{value:W,configurable:true,writable:true});}catch(e){}}}}
+var oc=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){var a=this;if(on&&!window.__noGate&&a.hasAttribute("download")&&!a.__ok){ask(function(){a.__ok=1;try{oc.call(a);}finally{a.__ok=0;}});return;}return oc.call(a);};
+document.addEventListener("click",function(ev){if(!on||window.__noGate)return;var a=ev.target&&ev.target.closest&&ev.target.closest("a[download]");if(!a||a.__ok)return;ev.preventDefault();ev.stopPropagation();ask(function(){a.__ok=1;try{oc.call(a);}finally{a.__ok=0;}});},true);
+})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#6d4aff">
+<title>GST Registration Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f5fb;--surface:#fff;--surface2:#f0eef8;--ink:#16131f;--text:#3b3650;--soft:#6f6987;--rule:#e3dff0;
+  --accent:#6d4aff;--accent-ink:#fff;--accent-wash:#ece7ff;--pink:#ff5fa2;
+  --good:#12855a;--good-wash:#e2f6ec;--bad:#c2334d;--bad-wash:#fbe6ea;--warn-wash:#fff6e6;--warn-rule:#f2dfb8;--warn-ink:#7a5200;
+  --shadow:0 1px 2px rgba(22,19,31,.05),0 8px 24px rgba(22,19,31,.06);
+  --sans:"Inter","Segoe UI",system-ui,sans-serif;--display:"Space Grotesk","Inter","Segoe UI",sans-serif;
+  /* names used by the tool's own markup */
+  --line:var(--rule);--mute:var(--soft);--brand:var(--accent);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f0d16;--surface:#191624;--surface2:#221e31;--ink:#f3f0ff;--text:#d3cde6;--soft:#9b94b4;--rule:#2e2942;
+  --accent:#9b84ff;--accent-ink:#120a33;--accent-wash:#2a2250;--good:#45d39a;--good-wash:#123326;--bad:#ff7d93;--bad-wash:#3a1a22;
+  --warn-wash:#2e2410;--warn-rule:#4a3a18;--warn-ink:#f0c674;--shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.3);color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f0d16;--surface:#191624;--surface2:#221e31;--ink:#f3f0ff;--text:#d3cde6;--soft:#9b94b4;--rule:#2e2942;
+  --accent:#9b84ff;--accent-ink:#120a33;--accent-wash:#2a2250;--good:#45d39a;--good-wash:#123326;--bad:#ff7d93;--bad-wash:#3a1a22;
+  --warn-wash:#2e2410;--warn-rule:#4a3a18;--warn-ink:#f0c674;--shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.3);color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+html.embedded,html.embedded body{background:transparent;overflow:hidden}
+h2,h3{font-family:var(--display);color:var(--ink);letter-spacing:-.01em}
+main{padding:14px 14px 28px;max-width:760px;margin:0 auto}
+html.embedded main{padding:2px 0 8px}
+html.embedded .semi-credit{display:none!important}
+
+/* top: summary + stepper */
+.mhead{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--rule);border-radius:16px;padding:14px;box-shadow:var(--shadow);margin-bottom:12px}
+.mhead .ic{width:44px;height:44px;flex:none;border-radius:13px;display:grid;place-items:center;font-size:22px;background:linear-gradient(135deg,var(--accent),#9b4dff 55%,var(--pink))}
+.mhead .tx{flex:1;min-width:0}
+.mhead b{display:block;font:700 15.5px/1.25 var(--display);color:var(--ink)}
+.mhead .period{display:block;margin-top:2px;font-size:12.5px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mhead .period.set{color:var(--good);font-weight:600}
+.mhead .mini{flex:none;border:1px solid var(--rule);background:var(--surface2);color:var(--ink);font:600 12.5px var(--sans);border-radius:10px;padding:8px 10px;cursor:pointer;min-height:36px}
+.stepper{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 14px;padding:4px;background:var(--surface2);border-radius:14px}
+.stepper::-webkit-scrollbar{display:none}
+.stepper button{flex:1 0 auto;display:flex;align-items:center;justify-content:center;gap:6px;border:0;background:none;color:var(--soft);font:600 13px var(--sans);padding:9px 11px;border-radius:10px;cursor:pointer;white-space:nowrap;min-height:40px}
+.stepper button i{font-style:normal;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;background:var(--rule);color:var(--soft)}
+.stepper button.done i{background:var(--good);color:#fff}
+.stepper button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(22,19,31,.12)}
+.stepper button.on i{background:var(--accent);color:var(--accent-ink)}
+
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:var(--shadow)}
+.card h2{font-size:16.5px;margin:0 0 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card h3{font-size:12.5px;margin:14px 0 6px;color:var(--soft);text-transform:uppercase;letter-spacing:.05em}
+.tag{font:600 11px var(--sans);background:var(--accent-wash);color:var(--accent);padding:3px 9px;border-radius:20px;letter-spacing:0}
+label{display:block;font-size:12.5px;font-weight:600;color:var(--soft);margin:12px 0 5px}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--rule);border-radius:12px;font:15px var(--sans);background:var(--surface);color:var(--ink);min-height:44px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-wash)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:12px;padding:11px 16px;font:700 14.5px var(--sans);background:var(--accent);color:var(--accent-ink);width:100%;margin-top:12px;cursor:pointer;min-height:46px}
+.btn:active{transform:scale(.99)}
+.btn.alt{background:var(--accent-wash);color:var(--accent)}
+.btn.pink{background:var(--pink);color:#fff}
+.btn.ghost{background:transparent;color:var(--bad);border:1px solid var(--bad-wash)}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.next{display:flex;justify-content:flex-end;margin:4px 0 12px}
+.next .btn{width:auto;margin:0;padding:11px 20px}
+.drop{border:2px dashed var(--rule);border-radius:14px;padding:20px 12px;text-align:center;color:var(--soft);background:var(--surface2);position:relative}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer;min-height:0}
+.drop b{color:var(--accent);display:block;font-size:15px;margin-bottom:2px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kpi{background:var(--surface2);border:1px solid var(--rule);border-radius:12px;padding:11px}
+.kpi small{display:block;color:var(--soft);font-size:11.5px;font-weight:600}
+.kpi strong{font:700 17px var(--display);color:var(--ink);font-variant-numeric:tabular-nums}
+.kpi.big{grid-column:1/-1;background:var(--accent-wash);border-color:transparent}
+.kpi.big strong{font-size:23px;color:var(--accent)}
+.tbl{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--rule);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:12.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+th,td{padding:9px 10px;border-bottom:1px solid var(--rule);text-align:right;color:var(--text)}
+th{background:var(--surface2);color:var(--soft);font-weight:600}
+th:first-child,td:first-child{text-align:left}
+tr:last-child td{border-bottom:0}
+tfoot td{font-weight:700;background:var(--surface2);color:var(--ink)}
+.note{font-size:12.5px;color:var(--warn-ink);background:var(--warn-wash);border:1px solid var(--warn-rule);border-radius:12px;padding:9px 11px;margin-top:10px}
+.note.ok{background:var(--good-wash);border-color:transparent;color:var(--good)}
+.note.bad{background:var(--bad-wash);border-color:transparent;color:var(--bad)}
+.files{list-style:none;padding:0;margin:10px 0 0}
+.files li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 10px;border:1px solid var(--rule);border-radius:12px;margin-top:6px;font-size:13px;background:var(--surface2)}
+.files li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.files li button{border:0;background:none;color:var(--bad);font-size:18px;padding:0 4px;cursor:pointer}
+.pill{font-size:11px;padding:2px 7px;border-radius:8px;font-weight:600}
+.pill.s{background:var(--good-wash);color:var(--good)}.pill.r{background:var(--bad-wash);color:var(--bad)}
+.steps{margin:0;padding-left:20px;font-size:13.5px}
+.steps li{margin:6px 0}
+.tab{display:none}.tab.on{display:block;animation:fi .18s ease}
+@keyframes fi{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:22px;font-size:13.5px;font-weight:600;opacity:0;transition:.25s;pointer-events:none;z-index:9;max-width:90%}
+.toast.on{opacity:1}
+html.embedded .toast,html.embedded .semi-credit{display:none!important}
+.empty{text-align:center;color:var(--soft);padding:22px 8px;font-size:13.5px}
+.empty .btn{width:auto;margin:12px 4px 0;padding:10px 16px}
+@media (min-width:700px){.kpis{grid-template-columns:repeat(4,1fr)}.kpi.big{grid-column:span 2}}
+@media print{.mhead,.stepper,.next,.btn,.btns,.drop,.noprint{display:none!important}.tab{display:block!important}main{padding:0}.card{break-inside:avoid;box-shadow:none}}
+
+</style>
+<style>
+.check{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--text);font-weight:500;margin:10px 0 0}
+.check input{width:20px;height:20px;min-height:0;accent-color:var(--accent);flex:none}
+.seg{display:flex;gap:6px;background:var(--surface2);padding:4px;border-radius:12px}
+.seg button{flex:1;border:0;background:none;color:var(--soft);font:600 13px var(--sans);padding:9px 6px;border-radius:9px;cursor:pointer;min-height:40px}
+.seg button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(22,19,31,.12)}
+.verdict{border-radius:16px;padding:14px 14px 12px;margin-top:4px}
+.verdict.yes{background:var(--bad-wash);color:var(--bad)}.verdict.no{background:var(--good-wash);color:var(--good)}.verdict.maybe{background:var(--warn-wash);color:var(--warn-ink)}
+.verdict b{display:block;font-size:17px;margin-bottom:4px}.verdict p{margin:0;font-size:13.5px;color:var(--text)}
+.why{margin:10px 0 0;padding:0;list-style:none}.why li{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--rule);font-size:13.5px}.why li:last-child{border:0}
+.why li i{font-style:normal;flex:none}
+.bens{display:grid;grid-template-columns:1fr;gap:8px}
+.ben{border:1px solid var(--rule);border-radius:14px;padding:12px;background:var(--surface2)}
+.ben .t{display:flex;gap:10px;align-items:center}.ben .t span{font-size:22px}.ben b{color:var(--ink);font-size:14.5px}
+.ben p{margin:6px 0 0;font-size:13px;color:var(--text);line-height:1.45}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.kpi div{background:var(--surface2);border-radius:12px;padding:10px}.kpi small{display:block;color:var(--soft);font-size:11.5px}.kpi b{font-size:17px;color:var(--ink)}
+.kpi .hl{background:var(--good-wash)}.kpi .hl b{color:var(--good)}
+.acc{border:1px solid var(--rule);border-radius:14px;margin-top:8px;overflow:hidden;background:var(--surface)}
+.acc>button{width:100%;display:flex;gap:10px;align-items:center;border:0;background:none;padding:12px;text-align:left;font:600 14px var(--sans);color:var(--ink);cursor:pointer;min-height:48px}
+.acc>button span{font-size:18px;flex:none}.acc>button::after{content:"▾";margin-left:auto;color:var(--soft);transition:transform .2s}
+.acc.open>button::after{transform:rotate(180deg)}
+.acc .in{display:none;padding:0 12px 12px;font-size:13.5px;line-height:1.5}.acc.open .in{display:block}
+.acc .in ul,.acc .in ol{margin:4px 0;padding-left:20px}.acc .in li{margin:3px 0}
+.tl{position:relative;margin:4px 0 0 4px;padding-left:22px}
+.tl:before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:var(--rule)}
+.tl .st{position:relative;padding:0 0 14px}
+.tl .st:before{content:attr(data-n);position:absolute;left:-23px;top:0;width:20px;height:20px;border-radius:50%;background:var(--accent);color:#fff;font:700 11px/20px var(--sans);text-align:center}
+.tl .st b{color:var(--ink);font-size:14px}.tl .st p{margin:3px 0 0;font-size:13px}
+.tl .st .pill{display:inline-block;font:600 11px var(--sans);background:var(--accent-wash);color:var(--accent);border-radius:20px;padding:2px 8px;margin-top:5px}
+table.tb{width:100%;border-collapse:collapse;font-size:13px}
+table.tb th,table.tb td{border-bottom:1px solid var(--rule);padding:8px 6px;text-align:left;vertical-align:top}
+table.tb th{color:var(--soft);font-weight:600;font-size:12px}
+.gst-in{font:700 18px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:2px;text-transform:uppercase}
+.parts{display:flex;gap:4px;flex-wrap:wrap;margin-top:12px}
+.parts div{border-radius:10px;padding:7px 8px;text-align:center;min-width:44px;background:var(--surface2)}
+.parts div b{display:block;font:700 15px ui-monospace,Menlo,Consolas,monospace;color:var(--ink);letter-spacing:1px}
+.parts div small{font-size:10.5px;color:var(--soft)}
+.go{display:flex;gap:10px;align-items:center;border:1px solid var(--rule);border-radius:12px;padding:10px 12px;margin-top:8px;background:var(--surface2);cursor:pointer;text-decoration:none;color:var(--text);font-size:13.5px}
+.go b{color:var(--ink)}.go span{font-size:20px}.go:after{content:"›";margin-left:auto;color:var(--soft);font-size:20px}
+.q{font-size:12px;color:var(--soft);margin-top:12px}
+@media (min-width:700px){.bens{grid-template-columns:1fr 1fr}}
+</style>
+</head><body>
+<main>
+<div class="mhead">
+  <div class="ic">🏛️</div>
+  <div class="tx"><b>GST Registration Guide</b><span class="period">Who needs it, why it matters, and how to get it</span></div>
+</div>
+<div class="stepper" id="stepper">
+  <button class="on" data-t="check"><i>1</i>Do I need it?</button>
+  <button data-t="why"><i>2</i>Why register</button>
+  <button data-t="types"><i>3</i>Types</button>
+  <button data-t="docs"><i>4</i>Documents</button>
+  <button data-t="proc"><i>5</i>How to apply</button>
+  <button data-t="gstin"><i>6</i>GSTIN</button>
+  <button data-t="faq"><i>7</i>FAQ</button>
+</div>
+
+<!-- 1 CHECK -->
+<section class="tab on" id="t-check">
+  <div class="card"><h2>Do I need GST registration? <span class="tag">30-second check</span></h2>
+    <label>State where the business is</label><select id="cState"></select>
+    <label>What do you supply?</label>
+    <div class="seg" id="cKind"><button data-v="goods" class="on">Goods only</button><button data-v="services">Services</button><button data-v="both">Both</button></div>
+    <label>Expected turnover in a year (₹)</label><input id="cTurn" type="number" inputmode="numeric" placeholder="e.g. 2500000">
+    <div class="hint" id="cTurnW" style="font-size:12px;color:var(--soft);margin-top:4px"></div>
+    <div style="margin-top:6px">
+      <label class="check"><input type="checkbox" id="cInter"> I sell goods to buyers in other states</label>
+      <label class="check"><input type="checkbox" id="cEco"> I sell through Amazon, Flipkart, Meesho or another e-commerce site</label>
+      <label class="check"><input type="checkbox" id="cCasual"> I do business at a fair, exhibition or event in another state</label>
+      <label class="check"><input type="checkbox" id="cRcm"> I must pay GST under reverse charge on what I buy</label>
+      <label class="check"><input type="checkbox" id="cB2b"> My customers are mostly GST-registered businesses</label>
+      <label class="check"><input type="checkbox" id="cExempt"> I supply only exempt items (e.g. fresh vegetables, education, healthcare)</label>
+    </div>
+  </div>
+  <div id="verdict"></div>
+  <div class="note">This is general guidance under the CGST Act, 2017. Your exact position can depend on the items you supply, so confirm with a tax professional before deciding.</div>
+</section>
+
+<!-- 2 WHY -->
+<section class="tab" id="t-why">
+  <div class="card"><h2>Why GST registration matters</h2><div class="bens" id="bens"></div></div>
+  <div class="card"><h2>See the input tax credit you save <span class="tag">calculator</span></h2>
+    <div class="row"><div><label>Monthly purchases (₹, before GST)</label><input id="iBuy" type="number" inputmode="numeric" value="300000"></div>
+      <div><label>GST rate on purchases</label><select id="iRate"><option value="5">5%</option><option value="18" selected>18%</option><option value="40">40%</option></select></div></div>
+    <div class="kpi" id="iOut"></div>
+    <div class="q">Unregistered businesses pay this GST as a cost. A registered business can usually claim it back as input tax credit against the GST it collects on sales.</div>
+  </div>
+  <div class="card"><h2>Risk of not registering when you must</h2><ul class="why" id="risks"></ul></div>
+</section>
+
+<!-- 3 TYPES -->
+<section class="tab" id="t-types">
+  <div class="card"><h2>Kinds of GST registration</h2><div id="types"></div></div>
+  <div class="card"><h2>Regular vs composition</h2><div style="overflow-x:auto"><table class="tb" id="cmp"></table></div></div>
+</section>
+
+<!-- 4 DOCS -->
+<section class="tab" id="t-docs">
+  <div class="card"><h2>Documents needed</h2>
+    <label>Type of business</label>
+    <select id="dCon"></select>
+    <ol class="steps" id="dList" style="margin-top:12px"></ol>
+    <div class="note">Upload each document as a PDF or JPEG of up to 1 MB. The photo upload is a JPEG of up to 100 KB.</div>
+  </div>
+  <div class="card"><h2>Proof of the place of business</h2><div id="ppob"></div>
+    <a class="go" data-nav="#/returns/rentnoc"><span>🏠</span><div><b>Make a rent agreement or owner's NOC</b><br>Ready-to-sign PDF or Word in a few minutes</div></a>
+  </div>
+</section>
+
+<!-- 5 PROCESS -->
+<section class="tab" id="t-proc">
+  <div class="card"><h2>How to apply on the GST portal</h2><div class="tl" id="tl"></div></div>
+  <div class="card"><h2>After you get your GSTIN</h2><ol class="steps" id="after"></ol>
+    <a class="go" data-nav="#/returns/gstreturn"><span>🧾</span><div><b>GST Return Studio</b><br>Prepare GSTR-1 and GSTR-3B and make the JSON file</div></a>
+    <a class="go" data-nav="#/returns/billmaker"><span>🖨️</span><div><b>Bill Maker</b><br>Make proper GST tax invoices with your logo</div></a>
+  </div>
+</section>
+
+<!-- 6 GSTIN -->
+<section class="tab" id="t-gstin">
+  <div class="card"><h2>Understand a GSTIN</h2>
+    <label>Enter any GSTIN</label><input id="gIn" class="gst-in" maxlength="15" autocapitalize="characters" autocomplete="off" placeholder="27ABCDE1234F1Z5">
+    <div id="gOut"></div>
+  </div>
+  <div class="card"><h2>What each part means</h2>
+    <ul class="why">
+      <li><i>🔢</i><div><b>Digits 1–2:</b> state code (for example 27 is Maharashtra, 07 is Delhi)</div></li>
+      <li><i>🪪</i><div><b>Characters 3–12:</b> the PAN of the business or proprietor</div></li>
+      <li><i>#️⃣</i><div><b>Character 13:</b> registration number for that PAN in the state (1 for the first, 2 for the second, and so on)</div></li>
+      <li><i>🔤</i><div><b>Character 14:</b> usually "Z" for regular registrations</div></li>
+      <li><i>✅</i><div><b>Character 15:</b> check digit that catches typing mistakes</div></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 7 FAQ -->
+<section class="tab" id="t-faq">
+  <div class="card"><h2>Common questions</h2><div id="faq"></div></div>
+</section>
+</main>
+<div class="toast" id="toast"></div>
+<div class="semi-credit" style="text-align:center;padding:16px 12px 26px;font:500 13px/1.5 Inter,system-ui,sans-serif;color:#6f6987;clear:both"><div style="font-size:11.5px;margin-top:2px">TaxSphere · <a href="../index.html#/feedback" target="_top" style="color:#5b3fd6;font-weight:600;text-decoration:none">Feedback &amp; suggestions</a></div>
+<script>
+const $=id=>document.getElementById(id);
+const EMB=(()=>{try{return window.parent!==window;}catch(e){return true;}})();
+function toast(m){if(EMB){try{parent.postMessage({semi:"toast",text:String(m)},"*");return;}catch(e){}}
+  const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),2400);}
+if(EMB){document.documentElement.classList.add("embedded");
+  const setTheme=t=>{if(t)document.documentElement.setAttribute("data-theme",t);else document.documentElement.removeAttribute("data-theme");};
+  try{setTheme(parent.document.documentElement.getAttribute("data-theme"));}catch(e){}
+  addEventListener("message",e=>{if(e.source===parent&&e.data&&"semiTheme" in e.data)setTheme(e.data.semiTheme);});
+  try{parent.postMessage({semi:"hello"},"*");}catch(e){}
+  let lastH=0;const tell=()=>{const h=Math.ceil(document.querySelector("main").getBoundingClientRect().bottom+4);
+    if(h!==lastH){lastH=h;try{parent.postMessage({semi:"height",h},"*");}catch(e){}}};
+  try{new ResizeObserver(tell).observe(document.body);}catch(e){setInterval(tell,500);}
+  addEventListener("load",tell);setTimeout(tell,50);}
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const r2=n=>Math.round((+n||0)*100)/100;
+const BR=window.AndroidBridge||(()=>{try{return parent.AndroidBridge;}catch(e){return null;}})();
+function dl(name,text,mime){
+  if(BR&&BR.saveFile){try{BR.saveFile(name,mime,text);return;}catch(e){}}
+  const b=new Blob([text],{type:mime}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},800);toast("Downloaded "+name);}
+
+const STATES=[["01","Jammu and Kashmir"],["02","Himachal Pradesh"],["03","Punjab"],["04","Chandigarh"],["05","Uttarakhand"],["06","Haryana"],["07","Delhi"],["08","Rajasthan"],["09","Uttar Pradesh"],["10","Bihar"],["11","Sikkim"],["12","Arunachal Pradesh"],["13","Nagaland"],["14","Manipur"],["15","Mizoram"],["16","Tripura"],["17","Meghalaya"],["18","Assam"],["19","West Bengal"],["20","Jharkhand"],["21","Odisha"],["22","Chhattisgarh"],["23","Madhya Pradesh"],["24","Gujarat"],["26","Dadra and Nagar Haveli and Daman and Diu"],["27","Maharashtra"],["29","Karnataka"],["30","Goa"],["31","Lakshadweep"],["32","Kerala"],["33","Tamil Nadu"],["34","Puducherry"],["35","Andaman and Nicobar Islands"],["36","Telangana"],["37","Andhra Pradesh"],["38","Ladakh"],["97","Other Territory"]];
+const stName=c=>(STATES.find(s=>s[0]===c)||["",""])[1];
+const GSTIN_RE=/^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
+function gstinCheck(g){g=String(g||"").toUpperCase().trim();if(!GSTIN_RE.test(g))return "format";
+  const cs="0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";let sum=0;
+  for(let i=0;i<14;i++){const p=cs.indexOf(g[i])*(i%2?2:1);sum+=Math.floor(p/36)+p%36;}
+  return cs[(36-sum%36)%36]===g[14]?"ok":"checksum";}
+const L=n=>"₹"+(n>=1e7?(n/1e7).toLocaleString("en-IN",{maximumFractionDigits:2})+" crore":n>=1e5?(n/1e5).toLocaleString("en-IN",{maximumFractionDigits:2})+" lakh":(+n||0).toLocaleString("en-IN"));
+const GOODS20=["12","14","17","15","13","34","11","36","16","05"], SERV10=["14","15","13","16"];
+const KEY="taxsphere.regguide.v1";
+let S=(()=>{try{return JSON.parse(localStorage.getItem(KEY))||{};}catch(e){return {};}})();
+S=Object.assign({state:"",kind:"goods",turn:"",inter:false,eco:false,casual:false,rcm:false,b2b:false,exempt:false,buy:300000,rate:18,con:"Proprietorship"},S);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+function nav(to){if(EMB){try{parent.postMessage({semi:"nav",to},"*");return;}catch(e){}}location.href="../index.html"+to;}
+document.addEventListener("click",e=>{const a=e.target.closest("[data-nav]");if(a){e.preventDefault();nav(a.dataset.nav);}});
+
+/* ---------- 1. eligibility check ---------- */
+function limits(st,kind){const g=GOODS20.includes(st)?2e6:4e6,s=SERV10.includes(st)?1e6:2e6;return kind==="goods"?g:s;}
+function check(){const st=S.state,kind=S.kind,t=+S.turn||0,lim=limits(st,kind),R=[];let level="no";
+  const yes=(s)=>{R.push(["🔴",s]);level="yes";};const maybe=(s)=>{R.push(["🟠",s]);if(level!=="yes")level="maybe";};const ok=s=>R.push(["🟢",s]);
+  $("cTurnW").textContent=t?`${L(t)} a year · your limit is ${L(lim)}${st?" in "+stName(st):""}`:`Registration limit: ${L(lim)}${kind==="goods"?" for goods only":kind==="services"?" for services":" when you supply services too"}${st?" in "+stName(st):""}`;
+  if(S.exempt&&!S.rcm){ok("A person supplying only exempt or non-taxable items does not need to register (section 23).");
+    return render("no","Registration not needed",R);}
+  if(S.inter&&kind!=="services")yes("Selling goods to other states needs registration, whatever the turnover (section 24).");
+  if(S.casual)yes("A casual taxable person (business at a fair or event in another state) must register at least 5 days before starting.");
+  if(S.rcm)yes("A person liable to pay tax under reverse charge must register, whatever the turnover.");
+  if(S.eco){if(kind==="services")ok("Services sold through e-commerce sites are exempt from compulsory registration up to the turnover limit.");
+    else if(S.inter)yes("Selling goods through e-commerce sites to buyers in other states needs registration.");
+    else maybe("You can sell goods through e-commerce sites within your own state without GSTIN, using an enrolment number, as long as turnover stays under the limit. Selling to other states needs registration.");}
+  if(t>lim)yes(`Your turnover of ${L(t)} is above the limit of ${L(lim)}. Apply within 30 days of crossing it.`);
+  else if(t>=lim*.85)maybe(`Your turnover is close to the ${L(lim)} limit. Keep a monthly watch and apply within 30 days of crossing it.`);
+  else if(t)ok(`Your turnover of ${L(t)} is under the ${L(lim)} limit.`);
+  if(level!=="yes"&&S.b2b)maybe("Your customers are businesses. Most will prefer a registered supplier so they can claim input tax credit, so voluntary registration is worth considering.");
+  const head={yes:"You need GST registration",maybe:"Registration is optional, but worth a look",no:"Registration isn't compulsory for you yet"}[level];
+  render(level,head,R);}
+function render(level,head,R){
+  const sub={yes:"Apply within 30 days of becoming liable. Until you register, you can't charge GST or claim input tax credit.",maybe:"You can register voluntarily at any time. You must then charge GST and file returns.",no:"You can still register voluntarily if it helps your business (see Why register)."}[level];
+  $("verdict").innerHTML=`<div class="card"><div class="verdict ${level}"><b>${level==="yes"?"✔ ":level==="no"?"✓ ":"ℹ "}${head}</b><p>${sub}</p></div>
+  <ul class="why">${R.map(([i,s])=>`<li><i>${i}</i><div>${esc(s)}</div></li>`).join("")}</ul>
+  <div class="q">Turnover means all-India aggregate turnover of the same PAN: taxable, exempt, export and inter-state supplies together, excluding GST itself.</div>
+  ${level!=="no"?`<button class="btn" style="margin-top:12px" onclick="showTab('docs')">See documents needed →</button>`:`<button class="btn alt" style="margin-top:12px" onclick="showTab('why')">Why register anyway →</button>`}</div>`;}
+function bindCheck(){$("cState").innerHTML=`<option value="">Select state</option>`+STATES.map(s=>`<option value="${s[0]}">${s[1]}</option>`).join("");
+  $("cState").value=S.state;$("cTurn").value=S.turn;
+  [["cInter","inter"],["cEco","eco"],["cCasual","casual"],["cRcm","rcm"],["cB2b","b2b"],["cExempt","exempt"]].forEach(([id,k])=>{$(id).checked=!!S[k];$(id).onchange=()=>{S[k]=$(id).checked;save();check();};});
+  $("cState").onchange=()=>{S.state=$("cState").value;save();check();};
+  $("cTurn").oninput=()=>{S.turn=$("cTurn").value;save();check();};
+  $("cKind").querySelectorAll("button").forEach(b=>{b.classList.toggle("on",b.dataset.v===S.kind);b.onclick=()=>{S.kind=b.dataset.v;save();$("cKind").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));check();};});
+  check();}
+
+/* ---------- 2. why ---------- */
+const BENS=[["💰","Claim input tax credit","GST you pay on purchases, rent, transport and services is set off against the GST you collect. Without registration, that GST is simply a cost."],
+ ["🤝","Win business customers","Companies and traders want a GSTIN on your invoice so they can claim credit. Many will not buy from an unregistered supplier."],
+ ["🇮🇳","Sell anywhere in India","Registration lets you sell goods to other states and list on every e-commerce site without limits."],
+ ["🏦","Proof of a real business","A GST certificate helps you open a current account, get business loans, bid for tenders (including GeM) and build trust."],
+ ["🧾","Charge GST legally","Only registered persons can collect GST from customers and issue tax invoices."],
+ ["🌍","Export without tax","Exports are zero-rated: you can export under a Letter of Undertaking without paying GST, or claim a refund."],
+ ["🪶","Low-tax option for small businesses","The composition scheme lets small businesses pay a flat 1% to 6% with quarterly filing."],
+ ["🛡️","Stay safe from penalties","Registering on time avoids penalty, interest and tax demands later."]];
+const RISKS=[["⚖️","Penalty of ₹10,000 or the tax evaded, whichever is higher (section 122)."],["📈","Tax for the whole period you should have been registered, with 18% interest (section 50)."],["🚫","No input tax credit for that period, so the tax comes out of your own pocket."],["📉","Business customers cannot claim credit on your bills and may stop buying."],["🛒","E-commerce sites may block your listings for inter-state orders."]];
+function why(){$("bens").innerHTML=BENS.map(([i,t,p])=>`<div class="ben"><div class="t"><span>${i}</span><b>${t}</b></div><p>${p}</p></div>`).join("");
+  $("risks").innerHTML=RISKS.map(([i,s])=>`<li><i>${i}</i><div>${s}</div></li>`).join("");
+  $("iBuy").value=S.buy;$("iRate").value=S.rate;const calc=()=>{S.buy=+$("iBuy").value||0;S.rate=+$("iRate").value;save();const m=S.buy*S.rate/100;
+    $("iOut").innerHTML=`<div><small>GST paid each month</small><b>${L(Math.round(m))}</b></div><div class="hl"><small>Credit you could claim in a year</small><b>${L(Math.round(m*12))}</b></div>`;};
+  $("iBuy").oninput=calc;$("iRate").onchange=calc;calc();}
+
+/* ---------- 3. types ---------- */
+const TYPES=[["🏪","Regular (normal taxpayer)","For most businesses. Charge GST, claim input tax credit, and file GSTR-1 and GSTR-3B monthly, or quarterly under the QRMP scheme if turnover is up to ₹5 crore."],
+ ["🪶","Composition","For small businesses with turnover up to ₹1.5 crore (₹75 lakh in some north-eastern and hill states), or ₹50 lakh for service providers. Pay a flat tax on turnover, file CMP-08 quarterly and GSTR-4 yearly. No input tax credit and no inter-state sales."],
+ ["⚡","Simplified registration (Rule 14A)","Optional route since 1 November 2025 for applicants whose monthly output tax on supplies to registered persons will not exceed ₹2.5 lakh. GSTIN is granted within 3 working days after Aadhaar authentication."],
+ ["🎪","Casual taxable person","For business at fairs, exhibitions or events in a state where you have no fixed place. Valid up to 90 days; apply 5 days before and deposit the expected tax in advance."],
+ ["✈️","Non-resident taxable person","For foreign businesses supplying in India occasionally, with no fixed place here. Advance tax deposit needed."],
+ ["🛍️","E-commerce operator (TCS)","For platforms such as Amazon or Meesho that collect tax at source on sales made through them."],
+ ["🏛️","TDS deductor","For government departments and notified bodies that deduct tax at source from supplier payments."],
+ ["🏢","Input Service Distributor (ISD)","For offices that receive common input services and pass the credit to branches under the same PAN in other states."]];
+function types(){$("types").innerHTML=TYPES.map(([i,t,p],k)=>`<div class="acc${k<2?" open":""}"><button type="button"><span>${i}</span>${t}</button><div class="in">${p}</div></div>`).join("");
+  $("cmp").innerHTML=`<tr><th></th><th>Regular</th><th>Composition</th></tr>`+[["Turnover limit","No limit","₹1.5 crore (goods); ₹50 lakh (services)"],["Tax rate","Normal rates (mainly 5% and 18%)","1% traders and manufacturers, 5% restaurants, 6% services"],["Input tax credit","Yes","No"],["Collect GST on bill","Yes, tax invoice","No, bill of supply"],["Sell to other states","Yes","No"],["Returns","GSTR-1 and GSTR-3B","CMP-08 quarterly, GSTR-4 yearly"]].map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("");}
+
+/* ---------- 4. documents ---------- */
+const COMMON=["PAN of the business","Proof of the principal place of business (see below)","Bank proof: cancelled cheque, passbook first page or bank statement showing the name, account number and IFSC (can also be added within 30 days after registration)","Mobile number and email address of the authorised signatory, for OTPs"];
+const DOCS={"Proprietorship":["PAN and Aadhaar of the proprietor","Photograph of the proprietor"],
+ "Partnership firm":["Partnership deed","PAN, Aadhaar and photograph of each partner","Authorisation letter for the authorised signatory, signed by the partners"],
+ "LLP":["LLP agreement and certificate of incorporation","PAN, Aadhaar and photograph of the designated partners","Resolution or letter authorising the signatory","Digital signature (DSC) of the authorised signatory"],
+ "Company (Private / Public / OPC)":["Certificate of incorporation, MOA and AOA","PAN, Aadhaar and photograph of the directors","Board resolution appointing the authorised signatory","Digital signature (DSC) of the authorised signatory"],
+ "HUF":["PAN of the HUF","PAN, Aadhaar and photograph of the Karta"],
+ "Trust / Society":["Registration certificate and trust deed or bye-laws","PAN, Aadhaar and photographs of the trustees or office bearers","Resolution authorising the signatory"]};
+function docs(){$("dCon").innerHTML=Object.keys(DOCS).map(k=>`<option>${k}</option>`).join("");$("dCon").value=DOCS[S.con]?S.con:"Proprietorship";
+  const f=()=>{S.con=$("dCon").value;save();$("dList").innerHTML=[...DOCS[S.con],...COMMON].map(s=>`<li>${s}</li>`).join("");};$("dCon").onchange=f;f();
+  $("ppob").innerHTML=`<table class="tb"><tr><th>Premises</th><th>Upload</th></tr>
+  <tr><td><b>Own</b></td><td>Latest electricity bill, property tax receipt or municipal khata</td></tr>
+  <tr><td><b>Rented / leased</b></td><td>Rent agreement + owner's electricity bill or tax receipt (an owner's NOC also helps)</td></tr>
+  <tr><td><b>Consent (relative's or friend's)</b></td><td>Consent letter / NOC from the owner + owner's electricity bill or tax receipt</td></tr>
+  <tr><td><b>Shared</b></td><td>Consent letter from the person sharing + their ownership proof</td></tr></table>`;}
+
+/* ---------- 5. process ---------- */
+const STEPS=[["Part A: get a TRN","On gst.gov.in go to Services → Registration → New Registration. Enter the PAN, mobile and email, and verify the OTPs. You get a Temporary Reference Number (TRN), valid for 15 days.","5 minutes"],
+ ["Part B: fill the application","Log in with the TRN and fill in business details, promoters, authorised signatory, place of business, main goods or services (HSN/SAC) and bank details. Upload the documents. Choose here if you want the simplified Rule 14A route.","30–45 minutes"],
+ ["Aadhaar authentication","Opt for Aadhaar authentication. You get a link for OTP verification, or, if your application is picked by the system, an appointment at a GST Suvidha Kendra for biometric and document verification. Applicants who don't opt for Aadhaar must visit the Suvidha Kendra.","Same day to a few days"],
+ ["Submit and get ARN","Verify with EVC (OTP) or a digital signature (DSC is compulsory for companies and LLPs). You get an Application Reference Number (ARN) by SMS and email to track the status.","Instant"],
+ ["Officer review","The officer usually decides within 7 working days, or up to 30 days if the premises are physically verified. If a query comes in Form REG-03, reply in REG-04 within 7 working days. Under Rule 14A, approval comes within 3 working days.","3–30 days"],
+ ["GSTIN and certificate","Once approved, download the registration certificate (REG-06) from the portal. Display it and your GSTIN on the signboard at your place of business.","Done"]];
+const AFTER=["Show your GSTIN on every invoice and on the name board.","Add your bank account within 30 days if you skipped it.","File GSTR-1 and GSTR-3B every month (or quarterly under QRMP), even when there are no sales.","Pay the tax by the due date to avoid 18% interest and late fees.","File the annual return GSTR-9 if turnover is above ₹2 crore.","Generate an e-way bill for moving goods worth more than ₹50,000, and e-invoices once turnover crosses ₹5 crore.","Keep accounts and records for at least 72 months from the due date of the annual return."];
+function proc(){$("tl").innerHTML=STEPS.map(([t,p,d],i)=>`<div class="st" data-n="${i+1}"><b>${t}</b><p>${p}</p><span class="pill">⏱ ${d}</span></div>`).join("");
+  $("after").innerHTML=AFTER.map(s=>`<li>${s}</li>`).join("");}
+
+/* ---------- 6. GSTIN decoder ---------- */
+const PANT={P:"Individual / proprietor",C:"Company",F:"Firm or LLP",H:"HUF",A:"Association of persons",T:"Trust",B:"Body of individuals",G:"Government",L:"Local authority",J:"Artificial juridical person"};
+function gstin(){const g=$("gIn").value.toUpperCase().replace(/[^0-9A-Z]/g,"");if($("gIn").value!==g)$("gIn").value=g;
+  if(!g){$("gOut").innerHTML=`<div class="q">Type or paste a 15-character GSTIN to see what it says.</div>`;return;}
+  const r=g.length===15?gstinCheck(g):"short";
+  const msg={ok:["ok","✓ Valid GSTIN format and check digit"],checksum:["bad","✗ Check digit doesn't match: a character is probably mistyped"],format:["bad","✗ Not a valid GSTIN pattern (2 digits, PAN, entity number, Z, check character)"],state:["bad","✗ Unknown state code"],short:["",`${g.length} of 15 characters`]}[r];
+  const st=stName(g.slice(0,2));
+  $("gOut").innerHTML=`<div class="parts"><div><b>${g.slice(0,2)||"--"}</b><small>State</small></div><div><b>${g.slice(2,12)||"----------"}</b><small>PAN</small></div><div><b>${g[12]||"-"}</b><small>Entity</small></div><div><b>${g[13]||"-"}</b><small>Default</small></div><div><b>${g[14]||"-"}</b><small>Check</small></div></div>
+  <div class="note ${msg[0]}">${msg[1]}</div>
+  ${g.length>=12?`<ul class="why"><li><i>📍</i><div><b>State:</b> ${st?esc(st):"unknown code"}</div></li><li><i>🪪</i><div><b>PAN type:</b> ${PANT[g[5]]||"unknown"} (from the 4th letter of the PAN)</div></li>${g[12]?`<li><i>#️⃣</i><div><b>Registration no. ${esc(g[12])}</b> for this PAN in the state</div></li>`:""}</ul>`:""}
+  <div class="q">The format check can't tell if a GSTIN is active. Use "Search Taxpayer" on gst.gov.in to see the live status and legal name.</div>`;}
+
+/* ---------- 7. FAQ ---------- */
+const FAQ=[["Is the turnover limit for one state or all of India?","All of India. It is the aggregate turnover of all businesses under the same PAN, including exempt supplies, exports and inter-state supplies, but excluding GST."],
+ ["Can I register even if I'm below the limit?","Yes. Voluntary registration is allowed. After that you must charge GST on taxable sales and file returns regularly, even nil returns."],
+ ["Is there a government fee?","No. GST registration on the portal is free."],
+ ["How long does it take?","Usually 3 to 7 working days. It can take up to 30 days if the officer verifies the premises. Under the simplified Rule 14A route it is 3 working days after Aadhaar authentication."],
+ ["Can I use my home address?","Yes, if you actually run the business from there. Upload the electricity bill or tax receipt, and a consent letter if the house is in a family member's name."],
+ ["Do I need separate registration in each state?","Yes. You need a separate GSTIN in every state or union territory from which you make supplies, under the same PAN."],
+ ["I'm a freelancer exporting services. Do I need GST?","Export earnings count in turnover. Register once your turnover crosses ₹20 lakh (₹10 lakh in some north-eastern states). Exports are zero-rated: file a Letter of Undertaking (LUT) to export without paying GST."],
+ ["Can I sell on Amazon, Flipkart or Meesho without GST?","Yes, for goods sold within your own state if your turnover is under the limit, using an enrolment number from the GST portal. To sell to other states you need a GSTIN."],
+ ["I crossed the limit in the middle of the year. What now?","Apply within 30 days of the day your turnover crossed the limit. Registration then applies from that date."],
+ ["How do I close my registration?","Apply for cancellation in Form REG-16 on the portal, then file the final return GSTR-10 within 3 months of the cancellation order."],
+ ["Is GST registration the same as Udyam (MSME)?","No. Udyam is a free MSME registration for benefits and schemes. GST registration is a tax registration. Many businesses have both."]];
+function faq(){$("faq").innerHTML=FAQ.map(([q,a])=>`<div class="acc"><button type="button"><span>❓</span>${q}</button><div class="in">${a}</div></div>`).join("");}
+document.addEventListener("click",e=>{const b=e.target.closest(".acc>button");if(b){b.parentElement.classList.toggle("open");}});
+
+/* ---------- tabs ---------- */
+document.querySelectorAll("#stepper button").forEach(b=>b.onclick=()=>showTab(b.dataset.t));
+function showTab(t,quiet){document.querySelectorAll("#stepper button").forEach(x=>x.classList.toggle("on",x.dataset.t===t));document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x.id==="t-"+t));
+  const sb=document.querySelector("#stepper .on"),sp=$("stepper");if(sb&&sp)sp.scrollLeft=sb.offsetLeft-(sp.clientWidth-sb.offsetWidth)/2;
+  if(quiet)return;if(EMB){try{parent.postMessage({semi:"top"},"*");}catch(e){}}else window.scrollTo(0,0);}
+bindCheck();why();types();docs();proc();faq();$("gIn").oninput=gstin;gstin();
+</script>
+</body></html>
