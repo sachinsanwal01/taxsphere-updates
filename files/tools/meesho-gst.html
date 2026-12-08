@@ -147,7 +147,7 @@ html.embedded .toast,html.embedded .semi-credit{display:none!important}
     <label>Trade / legal name</label>
     <input id="tname" placeholder="Business name">
     <div class="row">
-      <div><label>Return month</label>
+      <div><label id="monthLbl">Return month</label>
         <select id="month"></select></div>
       <div><label>Year</label>
         <select id="year"></select></div>
@@ -164,7 +164,7 @@ html.embedded .toast,html.embedded .semi-credit{display:none!important}
     </div>
     <label>Unit (UQC) for HSN summary</label>
     <select id="uqc"><option value="PCS">PCS – Pieces</option><option value="NOS">NOS – Numbers</option><option value="PRS">PRS – Pairs</option><option value="SET">SET – Sets</option><option value="BOX">BOX – Box</option><option value="PAC">PAC – Packs</option><option value="KGS">KGS – Kilograms</option><option value="MTR">MTR – Metres</option><option value="OTH">OTH – Others</option></select>
-    <div class="note" id="freqNote" style="display:none">Quarterly (QRMP): GSTR-1 is filed once for the whole quarter. Import the Meesho reports of all three months.</div>
+    <div class="note" id="freqNote" style="display:none"></div>
     <button class="btn" onclick="saveSetup()">Save &amp; continue →</button>
   </div>
 </section>
@@ -366,18 +366,28 @@ function showTab(t,quiet){
 /* ---------------- Setup ---------------- */
 function initSetup(){
   const now=new Date(), pm=new Date(now.getFullYear(),now.getMonth()-1,1);
-  $("month").innerHTML=MONTHS.map((m,i)=>`<option value="${i+1}">${m}</option>`).join("");
+  $("month").innerHTML=MONTHS.map((m,i)=>`<option value="${i+1}">${m}</option>`).join("");$("month").dataset.mode="M";
   let y="";for(let k=now.getFullYear()+1;k>=2022;k--)y+=`<option>${k}</option>`;$("year").innerHTML=y;
   $("mState").innerHTML=STATES.map(([c,n])=>`<option value="${c}">${c} - ${n}</option>`).join("");
   const s=DB.setup;
   $("gstin").value=s.gstin||"";$("tname").value=s.tname||"";$("ecoGstin").value=s.eco||"";
   $("month").value=s.month||pm.getMonth()+1;$("year").value=s.year||pm.getFullYear();
   $("freq").value=s.freq||"M";$("tcsRate").value=s.tcs??0.5;$("aato").value=s.aato||"upto5";$("uqc").value=s.uqc||"PCS";
-  $("freq").onchange=()=>{$("freqNote").style.display=$("freq").value==="Q"?"":"none";};$("freq").onchange();
+  $("freq").onchange=monthUI;$("month").onchange=monthUI;$("year").onchange=monthUI;monthUI();
   $("ecoGstin").oninput=checkEco;
   const it=DB.itc||{};$("itcI").value=it.i||0;$("itcC").value=it.c||0;$("itcS").value=it.s||0;$("tcsCash").value=it.tcs??"";
   $("gstin").oninput=checkGstin;checkGstin();checkEco();hdr();
 }
+// Monthly: pick the month. Quarterly (QRMP): pick the quarter; it is stored as the quarter's last month.
+const QTRS=[[6,"Apr–Jun (Q1)"],[9,"Jul–Sep (Q2)"],[12,"Oct–Dec (Q3)"],[3,"Jan–Mar (Q4)"]];
+function monthUI(){const q=$("freq").value==="Q",sel=$("month"),cur=+sel.value||1;
+  const want=q?"Q":"M";if(sel.dataset.mode!==want){sel.dataset.mode=want;
+    sel.innerHTML=q?QTRS.map(([v,t])=>`<option value="${v}">${t}</option>`).join(""):MONTHS.map((m,i)=>`<option value="${i+1}">${m}</option>`).join("");
+    sel.value=q?Math.ceil(cur/3)*3:cur;}
+  $("monthLbl").textContent=q?"Return quarter":"Return month";
+  const m=+sel.value,y=+$("year").value,e=q?Math.ceil(m/3)*3:m,nx=new Date(y,e,1),f=d=>new Date(nx.getFullYear(),nx.getMonth(),d).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"});
+  const n=$("freqNote");n.style.display=q?"":"none";
+  if(q){const ms=[e-2,e-1,e].map(k=>MONTHS[k-1]);n.innerHTML=`<b>Quarter ${ms[0].slice(0,3)}–${ms[2].slice(0,3)} ${y}.</b> Import the Meesho reports of all three months (${ms.join(", ")}). GSTR-1 for the quarter is due on ${f(13)}. Pay tax for ${ms[0]} and ${ms[1]} by the 25th of the next month in PMT-06; the GSTR-3B working shows the amounts.`;}}
 function checkGstin(){
   const v=$("gstin").value.toUpperCase().trim();$("gstin").value=v;
   if(!v){$("gstinMsg").innerHTML="";return;}
@@ -502,6 +512,12 @@ function parseCSV(t){
   if(cur||row.length){row.push(cur);out.push(row);}
   return out.filter(r=>r.some(x=>String(x).trim()!==""));
 }
+// Calendar year of a month in Meesho's financial_year column: "2025-26" or "2025-2026" → Apr 2025–Mar 2026.
+// A bare year is read as the calendar year, unless that puts the month in the future (then it is the FY start year).
+function fyYear(fy,m){const s=String(fy??"").trim(),a=s.match(/(\d{4})\s*[-\/]\s*(\d{2,4})/);
+  if(a){const st=+a[1];return m<=3?st+1:st;}
+  const y=+s.slice(0,4);if(!(y>2000))return 0;
+  const now=new Date();if(m<=3&&new Date(y,m-1,1)<new Date(now.getFullYear(),now.getMonth()-14,1))return y+1;return y;}
 function ingest(aoa,type,fname){
   let hi=aoa.findIndex(r=>pick(r.map(String),COLS.taxable)>-1&&pick(r.map(String),COLS.state)>-1);
   if(hi<0)throw new Error("couldn't find taxable value / state columns");
@@ -517,27 +533,27 @@ function ingest(aoa,type,fname){
     const q=ix.qty>-1?parseFloat(r[ix.qty]):1;
     const ordv=ix.order>-1?String(r[ix.order]).trim():"";
     if(ordv&&seen.has(type+"|"+ordv+"|"+val)){dup++;continue;} if(ordv)seen.add(type+"|"+ordv+"|"+val);
-    let rm=ix.month>-1?+r[ix.month]:0,ry=ix.fy>-1?+r[ix.fy]:0;
-    if((!rm||!ry)&&ix.date>-1){const dv=r[ix.date];let dt=null;
+    let rm=0,ry=0;
+    if(ix.date>-1){const dv=r[ix.date];let dt=null;
       if(typeof dv==="number"&&dv>20000)dt=new Date(Math.round((dv-25569)*864e5));
       else{const m1=String(dv).match(/(\d{4})-(\d{1,2})-(\d{1,2})/),m2=String(dv).match(/(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})/);
         if(m1)dt=new Date(+m1[1],+m1[2]-1,+m1[3]);else if(m2)dt=new Date(+m2[3],+m2[2]-1,+m2[1]);}
       if(dt&&!isNaN(dt)){rm=dt.getMonth()+1;ry=dt.getFullYear();}}
+    if((!rm||!ry)&&ix.month>-1&&+r[ix.month]){rm=+r[ix.month];ry=fyYear(r[ix.fy],rm);}
     // keep sign: negative rows in tcs_sales are price adjustments/discounts (qty 0)
     const row={f:fid,t:type,st,rate,val,hsn:ix.hsn>-1?String(r[ix.hsn]).trim().replace(/\.0+$/,""):"",qty:isFinite(q)?q:1,ord:ordv};
     if(rm>=1&&rm<=12&&ry>2000){row.m=rm;row.y=ry;}
     DB.rows.push(row);n++;
     if(!meta.gstin&&ix.gstin>-1&&GSTIN_RE.test(String(r[ix.gstin]).trim()))meta.gstin=String(r[ix.gstin]).trim();
     if(!meta.eco&&ix.eco>-1&&GSTIN_RE.test(String(r[ix.eco]).trim()))meta.eco=String(r[ix.eco]).trim();
-    if(!meta.month&&ix.month>-1&&+r[ix.month])meta.month=+r[ix.month];
-    if(!meta.year&&ix.fy>-1&&+r[ix.fy])meta.year=+r[ix.fy];
+    if(!meta.month&&row.m){meta.month=row.m;meta.year=row.y;}
     if(!meta.name&&ix.name>-1&&r[ix.name])meta.name=String(r[ix.name]).trim();
   }
   const S=DB.setup;let ch=false;
   if(meta.gstin&&!S.gstin){S.gstin=meta.gstin;ch=true;}
   if(meta.eco&&!S.eco){S.eco=meta.eco;ch=true;}
   if(meta.name&&!S.tname){S.tname=meta.name;ch=true;}
-  if(meta.month&&meta.year&&!S.month){S.month=meta.month;S.year=meta.year;ch=true;}
+  if(meta.month&&meta.year&&!S.month){S.month=S.freq==="Q"?Math.ceil(meta.month/3)*3:meta.month;S.year=meta.year;ch=true;}
   if(S.tcs==null)S.tcs=0.5;if(!S.freq)S.freq="M";
   if(ch){initSetup();}
   DB.files.push({id:fid,name:fname,type,n});
@@ -575,7 +591,7 @@ function loadSample(){
   const home=(DB.setup.gstin||"27").slice(0,2),sts=[home,"07","09","29","33","19","24","08"],h=["6204","6211","6109","7117"];
   const fid="sample";DB.rows=DB.rows.filter(r=>r.f!==fid);DB.files=DB.files.filter(f=>f.id!==fid);
   const P=period();
-  for(let i=0;i<120;i++){const big=i%7===0,v=r2(big?2600+Math.random()*1500:150+Math.random()*650);DB.rows.push({f:fid,t:i%9===0?"R":"S",st:sts[i%sts.length],rate:big&&h[i%4]!=="7117"?18:h[i%4]==="7117"?3:5,val:v,hsn:h[i%4],qty:1,ord:"S"+i,m:P.end,y:P.y});}
+  for(let i=0;i<120;i++){const big=i%7===0,v=r2(big?2600+Math.random()*1500:150+Math.random()*650);DB.rows.push({f:fid,t:i%9===0?"R":"S",st:sts[i%sts.length],rate:big&&h[i%4]!=="7117"?18:h[i%4]==="7117"?3:5,val:v,hsn:h[i%4],qty:1,ord:"S"+i,m:P.months[i%P.months.length],y:P.y});}
   DB.docs={inv:{from:"MSH/26/0001",to:"MSH/26/0107",tot:107,cancel:0},cn:{from:"MSH-CN/26/001",to:"MSH-CN/26/014",tot:14,cancel:0}};
   DB.files.push({id:fid,name:"Sample data",type:"S",n:120});persist();renderFiles();hdr();toast("Sample loaded: 120 orders");showTab("g1");
 }
@@ -615,7 +631,7 @@ function r1Build(){
     if(eco)o.etin=eco;if(p.inter)o.iamt=r2(p.i);else{o.camt=r2(p.c);o.samt=r2(p.s);}o.csamt=0;return o;});
   const neg=d.posArr.filter(p=>p.val<-0.004);
   const hsnOk=d.hsnArr.filter(h=>h.val>0.004),hsnNeg=d.hsnArr.filter(h=>h.val<-0.004);
-  const hsn_b2c=hsnOk.map((h,i)=>({num:i+1,hsn_sc:String(h.hsn),desc:hsnDesc(h.hsn),uqc:S.uqc||"PCS",qty:Math.max(0,h.qty),rt:h.rate,txval:r2(h.val),iamt:r2(h.i),camt:r2(h.c),samt:r2(h.s),csamt:0}));
+  const hsn_b2c=hsnOk.map((h,i)=>({hsn_sc:String(h.hsn),num:i+1,desc:hsnDesc(h.hsn).slice(0,30),uqc:S.uqc||"PCS",qty:r2(Math.max(0,h.qty)),rt:h.rate,txval:r2(h.val),iamt:r2(h.i),camt:r2(h.c),samt:r2(h.s),csamt:0}));
   const j={gstin:S.gstin,fp:P.fp,version:"GST3.0.4",hash:"hash"};
   if(b2cs.length)j.b2cs=b2cs;
   j.hsn={hsn_b2b:[],hsn_b2c};
@@ -635,7 +651,9 @@ function r1Build(){
   if(after&&old.length)iss.push(["w",`${old.join("% and ")}% rates found. From 22 Sep 2025 most goods moved to 5% or 18% (apparel above ₹2,500 is 18%). Check your product rates in the Meesho Supplier Panel.`]);
   if(neg.length)iss.push(["w",`${neg.length} state/rate line(s) are negative (returns more than sales) and are left out of the JSON: ${neg.map(p=>p.st+"-"+esc(stName(p.st))+" @"+p.rate+"% "+inr(p.val)).join("; ")}. Report them in Table 10 (B2CS amendment) for the month of the original sale.`]);
   if(hsnNeg.length)iss.push(["w",`${hsnNeg.length} HSN line(s) are negative and left out of Table 12.`]);
-  if(d.outside)iss.push(["w",`${d.outside} imported row(s) belong to a different month than ${esc(P.label)}. Check you imported the right Meesho report.`]);
+  if(d.outside)iss.push(["w",`${d.outside} imported row(s) belong to a different ${S2.freq==="Q"?"quarter":"month"} than ${esc(P.label)}. They are still counted. Remove that report or change the period in Setup.`]);
+  if(S2.freq==="Q"){const have=new Set(DB.rows.filter(r=>r.m&&r.y===P.y&&P.months.includes(r.m)).map(r=>r.m)),miss=P.months.filter(m=>!have.has(m));
+    if(DB.rows.some(r=>r.m)&&miss.length)iss.push(["w",`Quarterly return: no data imported for ${miss.map(m=>MONTHS[m-1]).join(" and ")}. Import the Meesho report${miss.length>1?"s":""} for ${miss.length>1?"those months":"that month"} too, or the quarter will be short.`]);}
   if(!j.doc_issue.doc_det.length)iss.push(["w","Table 13 (documents issued) is empty. Add your invoice number range below. Most portals accept the return without it, but it is required."]);
   return {j,iss,errors:iss.filter(x=>x[0]==="e").length};
 }
@@ -715,6 +733,17 @@ function setoff(d){
   const cash={i:Math.max(0,L.i-share.i),c:Math.max(0,L.c-share.c),s:Math.max(0,L.s-share.s)};
   return {after:L,tcs:share,cash,leftItc:I};
 }
+// QRMP: GSTR-3B is quarterly, but tax for the first two months is paid monthly in PMT-06 by the 25th.
+function qrmpCard(d){if(DB.setup.freq!=="Q")return "";const P=period(),home=d.home,tcsR=(DB.setup.tcs??0.5)/100;
+  const by=P.months.map(m=>{let v=0,t=0;for(const r of DB.rows){if(r.m!==m||r.y!==P.y)continue;const x=(r.t==="R"?-1:1)*r.val;v+=x;t+=x*r.rate/100;}return {m,v,t,tcs:v*tcsR};});
+  const any=by.some(x=>x.v);const due=m=>new Date(P.y,m,25).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"});
+  return `<div class="card"><h2>Monthly tax payment <span class="tag">QRMP · PMT-06</span></h2>
+    <p style="margin:0 0 8px;font-size:13px;color:var(--mute)">You file GSTR-3B once for ${esc(P.label)}, but pay the tax for the first two months by the 25th of the next month using <b>Create Challan → Monthly payment for quarterly taxpayer (PMT-06)</b>.</p>
+    ${any?`<div class="tbl"><table><thead><tr><th>Month</th><th>Net sales</th><th>GST on sales</th><th>Pay by</th></tr></thead><tbody>
+    ${by.map((x,i)=>`<tr><td>${MONTHS[x.m-1]}</td><td>${inr(x.v)}</td><td>${inr(x.t)}</td><td>${i<2?due(x.m):"with GSTR-3B ("+dues().r3b+")"}</td></tr>`).join("")}
+    </tbody></table></div>
+    <div class="note">Self-assessment method: pay the GST on that month's sales, less the ITC and TCS credit you have for that month. Or use the fixed-sum method the portal offers (35% of the last quarter's cash tax). No PMT-06 is needed if the credit already covers the tax.</div>`
+    :`<div class="empty">Import reports with order dates to see the month-wise tax.</div>`}</div>`;}
 function renderG3(d){
   const T=d.tot,S=setoff(d),cashTot=S.cash.i+S.cash.c+S.cash.s;
   const DU=dues(),RV=DB.recon,diff=RV!=null?r2(T.net-RV):null,pct=RV?Math.abs(diff)/Math.abs(RV)*100:0;
@@ -747,6 +776,7 @@ function renderG3(d){
     </div>
     <div class="note">TCS is credited to your electronic cash ledger only after Meesho files GSTR-8 and you accept it. Enter the actual amount in the field above for exact figures. Set-off order is simplified; the portal's own set-off screen is final.</div>
   </div>
+  ${qrmpCard(d)}
   <div class="card"><h2>Match with Meesho's GSTR-8 <span class="tag">reconciliation</span></h2>
     <p style="margin:0;font-size:13px;color:var(--mute)">On the GST portal open <b>GSTR-2A → TCS credit received</b> (or Services → Ledgers → TCS) and enter the <b>net value</b> Meesho reported for you this period.</p>
     <label>Net value reported by Meesho (₹)</label><input id="reconVal" type="number" step="0.01" value="${RV??""}" placeholder="from GSTR-2A TCS credit">
