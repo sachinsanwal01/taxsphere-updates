@@ -640,6 +640,7 @@ function r1Build(){
   // checks
   const iss=[],S2=DB.setup,minH=S2.aato==="above5"?6:4,after=P.y>2025||(P.y===2025&&P.end>=10);
   if(gstinCheck(S2.gstin)!=="ok")iss.push(["e","Your GSTIN is not valid. Fix it in Setup."]);
+  if(S2.gstin==="27AAPFU0939F1ZV")iss.push(["e","This is the sample GSTIN. Enter your own GSTIN in Setup, or the portal will reject the file."]);
   if(!b2cs.length)iss.push(["e","No positive sales to report for this period."]);
   if(!S2.eco)iss.push(["w","Meesho's GSTIN is missing, so Table 7 uses type OE and Table 14 is left out. Add it in Setup."]);
   else if(!eco)iss.push(["e","Meesho's GSTIN in Setup is not valid. Table 14 can't be filled until it's fixed."]);
@@ -677,6 +678,7 @@ function render(){
   $("g1").innerHTML=`
   <div class="card"><h2>GSTR-1 JSON <span class="tag">upload on GST portal</span></h2>
     <p style="margin:0 0 8px;font-size:13px;color:var(--mute)">Period <b>${esc(period().label)}</b> · due <b>${DU.r1}</b>. Contains Table 7 (B2CS), Table 12 (HSN B2C), Table 13 (documents) and Table 14 (Meesho).</p>
+    <div class="note ok" style="margin-bottom:8px">This file is for GSTIN <b>${esc(DB.setup.gstin)}</b> and return period <b>${esc(period().label)}</b>${DB.setup.freq==="Q"?" (quarterly)":" (monthly)"}. On the portal, log in with the same GSTIN and pick the same ${DB.setup.freq==="Q"?"quarter":"month"} on the Returns Dashboard before uploading. <a href="#" onclick="showTab('setup');return false" style="color:inherit;font-weight:700">Change</a></div>
     ${R.iss.length?R.iss.map(([t,m])=>`<div class="note ${t==="e"?"bad":""}">${t==="e"?"✗":"!"} ${m}</div>`).join(""):`<div class="note ok">✓ All checks passed. Ready to upload.</div>`}
     <button class="btn" onclick="exportJSON()" ${R.errors?'style="opacity:.55"':""}>⬇ Download GSTR-1 JSON</button>
     <details style="margin-top:10px;font-size:13px"><summary style="cursor:pointer;font-weight:600;color:var(--accent)">How to upload on the GST portal</summary>

@@ -51,7 +51,10 @@
   const itemsFor = (tool, kind) => (cat().items || []).filter(i => i.kind === kind && (i.tools || []).includes(tool));
   const ownsTool = tool => !!(S.tools && S.tools[tool]);
   function lockedTool(tool) { return ON && itemsFor(tool, "tool").length > 0 && !ownsTool(tool); }
-  function reportGated(tool) { return ON && itemsFor(tool, "report").length > 0 && !ownsTool(tool); }
+  // Unlimited downloads: JSON, Excel, PDF and other reports are free for everyone, with no credits used.
+  // Set to false to bring back report credits (the report items in the admin panel are kept).
+  const FREE_REPORTS = true;
+  function reportGated(tool) { return !FREE_REPORTS && ON && itemsFor(tool, "report").length > 0 && !ownsTool(tool); }
   const credits = tool => (S.reports && S.reports[tool]) || 0;
   const pendingFor = title => (S.pending || []).filter(p => p.status === "pending" && p.title === title);
 
@@ -276,9 +279,9 @@
       ${store_()}${window.CREDIT_HTML || ""}`;
   }
   function store_() {
-    const its = (cat().items || []);
-    if (!its.length) return "";
-    return `<div class="card acwide"><h2>🛒 Paid tools & reports</h2><div class="aclist">${its.map(i => {
+    const its = (cat().items || []).filter(i => !(FREE_REPORTS && i.kind === "report"));
+    if (!its.length) return FREE_REPORTS ? `<div class="card acwide"><h2>♾️ Unlimited downloads</h2><p class="note">All JSON files, Excel sheets, PDFs and reports are free to download, as many times as you need.</p></div>` : "";
+    return `<div class="card acwide"><h2>🛒 ${FREE_REPORTS ? "Paid tools" : "Paid tools & reports"}</h2>${FREE_REPORTS ? `<p class="note">All JSON files and reports are free to download, unlimited.</p>` : ""}<div class="aclist">${its.map(i => {
       const own = i.kind === "tool" && i.tools.every(ownsTool);
       return `<button class="acitem" ${own ? "disabled" : `onclick="ACCT.buy('${h(i.id)}')"`}><span><b>${h(i.title)}</b><small>${i.kind === "tool" ? "Lifetime unlock" : i.credits + " report" + (i.credits > 1 ? "s" : "")}${i.desc ? " · " + h(i.desc) : ""}</small></span><em class="${own ? "ok" : ""}">${own ? "✓ Owned" : inr(i.price)}</em></button>`;
     }).join("")}</div></div>`;
