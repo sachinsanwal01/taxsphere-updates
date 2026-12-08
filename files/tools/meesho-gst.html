@@ -101,6 +101,10 @@ th:first-child,td:first-child{text-align:left}
 tr:last-child td{border-bottom:0}
 tfoot td{font-weight:700;background:var(--surface2);color:var(--ink)}
 .note{font-size:12.5px;color:var(--warn-ink);background:var(--warn-wash);border:1px solid var(--warn-rule);border-radius:12px;padding:9px 11px;margin-top:10px}
+.docrow{border:1px solid var(--rule);border-radius:12px;padding:10px;margin-top:10px;background:var(--surface2)}
+.docrow .dhead{display:flex;gap:8px;align-items:center}.docrow .dhead select{flex:1}
+.docrow .dx{border:0;background:var(--bad-wash);color:var(--bad);width:36px;height:36px;border-radius:10px;font-size:20px;cursor:pointer;flex:none}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.dNet{min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--ink);padding-left:4px}
 .note.ok{background:var(--good-wash);border-color:transparent;color:var(--good)}
 .note.bad{background:var(--bad-wash);border-color:transparent;color:var(--bad)}
 .files{list-style:none;padding:0;margin:10px 0 0}
@@ -424,6 +428,7 @@ const COLS={
   hsn:["hsn_code","hsn"],
   qty:["quantity","qty"],
   order:["sub_order_num","order_num","order_id","suborder"],
+  inv:["invoice_no","invoice_number","invoice_num","invoice no","credit_note_no","credit_note_number","cn_no"],
   date:["order_date","date"],
   status:["order_status","status"],
   gstin:["gstin"],eco:["eco_tcs_gstin"],month:["month_number"],fy:["financial_year"],name:["sup_name"]
@@ -467,10 +472,12 @@ function importSheet(k,rows){
     const a=fget(m,"Turnover","AATO");if(a)set("aato",/above|>|more/i.test(a)?"above5":"upto5");
     const u=fget(m,"Unit","UQC");if(u)set("uqc",u.toUpperCase().slice(0,3));
     return n?`Seller details ${n} fields`:"";}
-  if(k==="docs"){const h=rows[0].map(norm),ix=w=>h.findIndex(x=>x.startsWith(norm(w)));DB.docs=DB.docs||{};let n=0;
-    for(const r of rows.slice(1)){const d=String(r[ix("Document")]??r[0]).toLowerCase(),key=/credit/.test(d)?"cn":/invoice/.test(d)?"inv":null;if(!key)continue;
-      const v={from:String(r[ix("From")]??"").trim(),to:String(r[ix("To")]??"").trim(),tot:+r[ix("Total")]||0,cancel:+r[ix("Cancel")]||0};
-      if(v.from||v.tot){DB.docs[key]=v;n++;}}
+  if(k==="docs"){const h=rows[0].map(norm),ix=w=>h.findIndex(x=>x.startsWith(norm(w)));const L=[];let n=0;
+    for(const r of rows.slice(1)){const t=docType(r[ix("Document")]??r[0]);if(!t)continue;
+      const v={n:t,from:String(r[ix("From")]??"").trim(),to:String(r[ix("To")]??"").trim(),tot:+r[ix("Total")]||0,cancel:+r[ix("Cancel")]||0};
+      if(!v.tot)v.tot=rangeCount(v.from,v.to);
+      if(v.from||v.tot){L.push(v);n++;}}
+    if(n)DB.docList=L;
     return n?`Documents ${n}`:"";}
   if(k==="3b"){const m=fieldMap(rows);DB.itc=DB.itc||{};let n=0;const num=v=>v==null||String(v).trim()===""?NaN:parseFloat(String(v).replace(/[,₹\s]/g,""));
     [["i","IGST ITC"],["c","CGST ITC"],["s","SGST ITC"]].forEach(([k2,l])=>{const v=num(fget(m,l));if(isFinite(v)){DB.itc[k2]=v;n++;}});
@@ -489,7 +496,7 @@ function downloadTemplate(withSample){
       ["Seller details","Your GSTIN, name, return month and year, Monthly/Quarterly, Meesho's GSTIN (from GSTR-2A → TCS credit), TCS rate (0.5%), turnover band and unit."],
       ["Sales","One row per Meesho sub-order from tcs_sales. You can paste the matching columns straight from Meesho's report; other columns of that report are not needed."],
       ["Returns","One row per returned sub-order from tcs_sales_return. Enter the taxable value as a positive number."],
-      ["Documents","Table 13: first and last invoice and credit note numbers, total issued and cancelled."],
+      ["Documents","Table 13: one row per number series. Document can be any of the 12 types (invoices, credit note, debit note, receipt/payment/refund voucher, delivery challan…). Total issued fills in from the range if left blank."],
       ["GSTR-3B inputs","Eligible ITC from GSTR-2B (Meesho commission and shipping invoices), the TCS credit in your cash ledger, and the net value Meesho reported (for matching)."],
       ["Columns","sub_order_num: Meesho sub-order number · order_date: DD-MM-YYYY · hsn_code: 4 digits (6 if turnover above ₹5 crore) · quantity: number of pieces · gst_rate: 0, 3, 5, 18 or 40 · total_taxable_sale_value: value excluding GST · end_customer_state_new: buyer's state name or code"],
       ["Rates","From 22 Sep 2025 most goods are 5% or 18% (apparel above ₹2,500 per piece is 18%). Imitation jewellery is 3%."],
@@ -497,7 +504,7 @@ function downloadTemplate(withSample){
     {name:"Seller details",head:["Field","Value","Notes"],widths:[30,28,50],rows:[["GSTIN",withSample?"27AAPFU0939F1ZV":S.gstin||"","15 characters"],["Trade name",withSample?"Sample Fashion Store":S.tname||"",""],["Return month",withSample?mo:S.month?MONTHS[S.month-1]:"","January … December or 1-12"],["Year",withSample?yr:S.year||"",""],["Filing frequency",withSample?"Monthly":S.freq==="Q"?"Quarterly":S.freq?"Monthly":"","Monthly or Quarterly"],["Meesho GSTIN",withSample?"27AAACZ1234E1ZN":S.eco||"","From GSTR-2A → TCS credit received"],["TCS rate %",withSample?0.5:S.tcs??"",""],["Turnover last year",withSample?"Up to 5 crore":S.aato==="above5"?"Above 5 crore":S.aato?"Up to 5 crore":"","Up to 5 crore / Above 5 crore"],["Unit (UQC)",withSample?"PCS":S.uqc||"","PCS, NOS, PRS, SET, BOX, PAC, KGS, MTR"]]},
     {name:"Sales",head:H,widths:W,rows:sales},
     {name:"Returns",head:H,widths:W,rows:rets},
-    {name:"Documents",head:["Document","From","To","Total issued","Cancelled"],widths:[18,20,20,14,12],rows:[["Invoices",withSample?"MSH/26/0001":"",withSample?"MSH/26/0005":"",withSample?5:"",withSample?0:""],["Credit notes",withSample?"MSH-CN/26/001":"",withSample?"MSH-CN/26/001":"",withSample?1:"",withSample?0:""]]},
+    {name:"Documents",head:["Document","From","To","Total issued","Cancelled"],widths:[18,20,20,14,12],rows:[["Invoices for outward supply",withSample?"MSH/26/0001":"",withSample?"MSH/26/0005":"",withSample?5:"",withSample?0:""],["Credit note",withSample?"MSH-CN/26/001":"",withSample?"MSH-CN/26/001":"",withSample?1:"",withSample?0:""],["Debit note","","","",""],["Delivery challan in other cases","","","",""]]},
     {name:"GSTR-3B inputs",head:["Field","Value","Notes"],widths:[34,16,50],rows:[["IGST ITC",withSample?120:"","From GSTR-2B"],["CGST ITC",withSample?45:"",""],["SGST ITC",withSample?45:"",""],["TCS in cash ledger",withSample?"":"","Leave blank to use the estimate"],["Net value reported by Meesho",withSample?"":"","GSTR-2A → TCS credit received"]]},
     {name:"States",head:["Code","State"],widths:[8,40],rows:STATES.map(x=>[x[0],x[1]])}];
   window.__noGate=1;try{XL.save("TaxSphere_Meesho_GST_template"+(withSample?"_sample":""),sheets,!!(BR&&BR.saveFile),(n,t,m)=>{dl(n,t,m);return n;});}finally{window.__noGate=0;}
@@ -521,7 +528,7 @@ function fyYear(fy,m){const s=String(fy??"").trim(),a=s.match(/(\d{4})\s*[-\/]\s
 function ingest(aoa,type,fname){
   let hi=aoa.findIndex(r=>pick(r.map(String),COLS.taxable)>-1&&pick(r.map(String),COLS.state)>-1);
   if(hi<0)throw new Error("couldn't find taxable value / state columns");
-  const h=aoa[hi].map(String),ix={};for(const k in COLS)ix[k]=pick(h,COLS[k],['gstin','eco','month','fy','name'].includes(k));
+  const h=aoa[hi].map(String),ix={};for(const k in COLS)ix[k]=pick(h,COLS[k],['gstin','eco','month','fy','name','inv'].includes(k));
   const fid=Date.now()+Math.random().toString(36).slice(2,6);let n=0,skipped=0,dup=0;const meta={};
   const seen=new Set(DB.rows.filter(x=>x.ord).map(x=>x.t+"|"+x.ord+"|"+x.val));
   for(const r of aoa.slice(hi+1)){
@@ -542,6 +549,7 @@ function ingest(aoa,type,fname){
     if((!rm||!ry)&&ix.month>-1&&+r[ix.month]){rm=+r[ix.month];ry=fyYear(r[ix.fy],rm);}
     // keep sign: negative rows in tcs_sales are price adjustments/discounts (qty 0)
     const row={f:fid,t:type,st,rate,val,hsn:ix.hsn>-1?String(r[ix.hsn]).trim().replace(/\.0+$/,""):"",qty:isFinite(q)?q:1,ord:ordv};
+    if(ix.inv>-1){const iv=String(r[ix.inv]??"").trim();if(iv&&iv.length<=16)row.inv=iv;}
     if(rm>=1&&rm<=12&&ry>2000){row.m=rm;row.y=ry;}
     DB.rows.push(row);n++;
     if(!meta.gstin&&ix.gstin>-1&&GSTIN_RE.test(String(r[ix.gstin]).trim()))meta.gstin=String(r[ix.gstin]).trim();
@@ -592,7 +600,7 @@ function loadSample(){
   const fid="sample";DB.rows=DB.rows.filter(r=>r.f!==fid);DB.files=DB.files.filter(f=>f.id!==fid);
   const P=period();
   for(let i=0;i<120;i++){const big=i%7===0,v=r2(big?2600+Math.random()*1500:150+Math.random()*650);DB.rows.push({f:fid,t:i%9===0?"R":"S",st:sts[i%sts.length],rate:big&&h[i%4]!=="7117"?18:h[i%4]==="7117"?3:5,val:v,hsn:h[i%4],qty:1,ord:"S"+i,m:P.months[i%P.months.length],y:P.y});}
-  DB.docs={inv:{from:"MSH/26/0001",to:"MSH/26/0107",tot:107,cancel:0},cn:{from:"MSH-CN/26/001",to:"MSH-CN/26/014",tot:14,cancel:0}};
+  DB.docList=[{n:1,from:"MSH/26/0001",to:"MSH/26/0107",tot:107,cancel:0},{n:5,from:"MSH-CN/26/001",to:"MSH-CN/26/014",tot:14,cancel:0}];
   DB.files.push({id:fid,name:"Sample data",type:"S",n:120});persist();renderFiles();hdr();toast("Sample loaded: 120 orders");showTab("g1");
 }
 
@@ -622,9 +630,29 @@ function compute(){
 }
 
 /* ---------------- GSTR-1 JSON (upload on the GST portal: Prepare offline → Upload) ---------------- */
-function docsDet(){const D=DB.docs||{},out=[];
-  const one=(n,x)=>{if(!x||!x.from||!x.to||!(+x.tot>0))return;const c=Math.max(0,+x.cancel||0);out.push({doc_num:n,docs:[{num:1,from:String(x.from).slice(0,16),to:String(x.to).slice(0,16),totnum:+x.tot,cancel:c,net_issue:+x.tot-c}]});};
-  one(1,D.inv);one(5,D.cn);return out;}
+/* ---------------- Table 13: documents issued (all 12 types, any number of series) ---------------- */
+const DOC_TYPES=[[1,"Invoices for outward supply"],[2,"Invoices for inward supply from unregistered person"],[3,"Revised invoice"],[4,"Debit note"],[5,"Credit note"],[6,"Receipt voucher"],[7,"Payment voucher"],[8,"Refund voucher"],[9,"Delivery challan for job work"],[10,"Delivery challan for supply on approval"],[11,"Delivery challan in case of liquid gas"],[12,"Delivery challan in other cases"]];
+const docName=n=>(DOC_TYPES.find(t=>t[0]===n)||[0,"Document"])[1];
+function docType(txt){const d=String(txt||"").toLowerCase();if(/^\d+$/.test(d.trim())&&+d>=1&&+d<=12)return +d;
+  if(/credit/.test(d))return 5;if(/debit/.test(d))return 4;if(/revised/.test(d))return 3;if(/unregistered|inward/.test(d))return 2;if(/receipt/.test(d))return 6;if(/payment/.test(d))return 7;if(/refund/.test(d))return 8;
+  if(/job/.test(d))return 9;if(/approval/.test(d))return 10;if(/gas/.test(d))return 11;if(/challan/.test(d))return 12;if(/invoice|bill/.test(d))return 1;return 0;}
+function docList(){if(!DB.docList){const D=DB.docs||{},L=[];if(D.inv&&(D.inv.from||D.inv.tot))L.push({n:1,...D.inv});if(D.cn&&(D.cn.from||D.cn.tot))L.push({n:5,...D.cn});DB.docList=L;}return DB.docList;}
+// "MSH/26/0001" to "MSH/26/0107" → 107 when both end in numbers with the same prefix
+function rangeCount(a,b){const ma=String(a||"").match(/^(.*?)(\d+)$/),mb=String(b||"").match(/^(.*?)(\d+)$/);if(!ma||!mb||ma[1]!==mb[1])return 0;const d=+mb[2]-+ma[2]+1;return d>0&&d<1e6?d:0;}
+function docIssues(){const out=[];docList().forEach((x,i)=>{if(!x.from&&!x.to&&!(+x.tot>0))return;const lab=`${docName(x.n)}${x.from?" "+x.from:""}`;
+  if(!x.from||!x.to)out.push(`${lab}: enter both From and To numbers`);
+  if(String(x.from||"").length>16||String(x.to||"").length>16)out.push(`${lab}: numbers can have at most 16 characters`);
+  if(!(+x.tot>0))out.push(`${lab}: total issued must be more than 0`);
+  if(+x.cancel>+x.tot)out.push(`${lab}: cancelled can't be more than total issued`);
+  const rc=rangeCount(x.from,x.to);if(rc&&+x.tot>rc)out.push(`${lab}: total ${x.tot} is more than the ${rc} numbers in this range`);});return out;}
+function docsDet(){const by={};for(const x of docList()){if(!x.n||!x.from||!x.to||!(+x.tot>0))continue;const c=Math.min(+x.tot,Math.max(0,+x.cancel||0));
+    (by[x.n]=by[x.n]||[]).push({from:String(x.from).trim().slice(0,16),to:String(x.to).trim().slice(0,16),totnum:+x.tot,cancel:c,net_issue:+x.tot-c});}
+  return Object.keys(by).map(Number).sort((a,b)=>a-b).map(n=>({doc_num:n,docs:by[n].map((d,i)=>({num:i+1,...d}))}));}
+// Series worked out from invoice numbers in the imported Meesho report (if it has an invoice number column)
+function docsFromRows(){const g={};for(const r of DB.rows){if(!r.inv)continue;const m=String(r.inv).match(/^(.*?)(\d+)$/),pre=m?m[1]:r.inv,num=m?+m[2]:null,n=r.t==="R"?5:1,k=n+"|"+pre;
+    const G=g[k]=g[k]||{n,pre,set:new Set(),min:null,max:null,minS:"",maxS:""};G.set.add(r.inv);if(num!=null){if(G.min==null||num<G.min){G.min=num;G.minS=r.inv;}if(G.max==null||num>G.max){G.max=num;G.maxS=r.inv;}}}
+  return Object.values(g).sort((a,b)=>a.n-b.n).map(G=>({n:G.n,from:G.minS||[...G.set][0],to:G.maxS||[...G.set].slice(-1)[0],tot:G.set.size,cancel:0}));}
+function fillDocsFromRows(){const L=docsFromRows();if(!L.length){toast("The imported report has no invoice numbers");return;}DB.docList=L;persist();render();toast(`Filled ${L.length} series from your report`);}
 function r1Build(){
   const d=compute(),S=DB.setup,eco=ecoOk()?S.eco:"",P=period();
   const b2cs=d.posArr.filter(p=>p.val>0.004).map(p=>{const o={sply_ty:p.inter?"INTER":"INTRA",pos:p.st,typ:eco?"E":"OE",rt:p.rate,txval:r2(p.val)};
@@ -655,15 +683,22 @@ function r1Build(){
   if(d.outside)iss.push(["w",`${d.outside} imported row(s) belong to a different ${S2.freq==="Q"?"quarter":"month"} than ${esc(P.label)}. They are still counted. Remove that report or change the period in Setup.`]);
   if(S2.freq==="Q"){const have=new Set(DB.rows.filter(r=>r.m&&r.y===P.y&&P.months.includes(r.m)).map(r=>r.m)),miss=P.months.filter(m=>!have.has(m));
     if(DB.rows.some(r=>r.m)&&miss.length)iss.push(["w",`Quarterly return: no data imported for ${miss.map(m=>MONTHS[m-1]).join(" and ")}. Import the Meesho report${miss.length>1?"s":""} for ${miss.length>1?"those months":"that month"} too, or the quarter will be short.`]);}
+  docIssues().forEach(m=>iss.push(["e","Table 13: "+esc(m)]));
   if(!j.doc_issue.doc_det.length)iss.push(["w","Table 13 (documents issued) is empty. Add your invoice number range below. Most portals accept the return without it, but it is required."]);
   return {j,iss,errors:iss.filter(x=>x[0]==="e").length};
 }
 function exportJSON(){if(!guard())return;const R=r1Build();
   if(R.errors){showTab("g1");toast("Fix the red items first, then download");return;}
   dl(`GSTR1_${DB.setup.gstin}_${R.j.fp}.json`,JSON.stringify(R.j),"application/json");}
-function saveDocs(){const v=id=>$(id).value.trim();
-  DB.docs={inv:{from:v("dInvF"),to:v("dInvT"),tot:+v("dInvN")||0,cancel:+v("dInvC")||0},cn:{from:v("dCnF"),to:v("dCnT"),tot:+v("dCnN")||0,cancel:+v("dCnC")||0}};
-  persist();render();toast("Documents saved");}
+function readDocs(){const L=[];document.querySelectorAll("#docRows .docrow").forEach(r=>{const q=s=>r.querySelector(s).value.trim();
+    L.push({n:+q(".dN"),from:q(".dF"),to:q(".dT"),tot:+q(".dTot")||0,cancel:+q(".dC")||0});});DB.docList=L;}
+function saveDocs(){readDocs();persist();render();const e=docIssues();toast(e.length?e[0]:"Documents saved");}
+function addDoc(n){readDocs();docList().push({n:n||1,from:"",to:"",tot:"",cancel:0});persist();render();setTimeout(()=>{const r=[...document.querySelectorAll("#docRows .docrow")].pop();if(r)r.querySelector(".dF").focus();},50);}
+function delDoc(i){readDocs();docList().splice(i,1);persist();render();}
+function docInput(el){const r=el.closest(".docrow"),f=r.querySelector(".dF").value.trim(),t=r.querySelector(".dT").value.trim(),tot=r.querySelector(".dTot"),c=+r.querySelector(".dC").value||0;
+  const rc=rangeCount(f,t);if(rc&&(el.classList.contains("dF")||el.classList.contains("dT"))&&(tot.dataset.auto==="1"||!tot.value)){tot.value=rc;tot.dataset.auto="1";}
+  if(el.classList.contains("dTot"))tot.dataset.auto="0";
+  r.querySelector(".dNet").textContent=Math.max(0,(+tot.value||0)-c);}
 function saveRecon(){DB.recon=$("reconVal").value===""?null:+$("reconVal").value;persist();render();toast("Updated");}
 
 /* ---------------- Render GSTR-1 ---------------- */
@@ -710,15 +745,18 @@ function render(){
     <div class="tbl"><table><thead><tr><th>ECO GSTIN</th><th>Net value</th><th>IGST</th><th>CGST</th><th>SGST</th></tr></thead>
     <tbody><tr><td>${esc(eco)}</td><td>${inr(T.net)}</td><td>${inr(T.i)}</td><td>${inr(T.c)}</td><td>${inr(T.s)}</td></tr></tbody></table></div>
   </div>
-  <div class="card"><h2>Table 13 – Documents issued</h2>
-    <p style="margin:0;font-size:13px;color:var(--mute)">Imported: <b>${nS}</b> sales (invoices) · <b>${nR}</b> returns (credit notes). Copy the first and last numbers from your Meesho invoices (Supplier Panel → Payments / Orders → invoices).</p>
-    <h3>Invoices for outward supply</h3>
-    <div class="row"><div><label>From</label><input id="dInvF" value="${iv("inv","from")}" maxlength="16"></div><div><label>To</label><input id="dInvT" value="${iv("inv","to")}" maxlength="16"></div></div>
-    <div class="row"><div><label>Total issued</label><input id="dInvN" type="number" value="${iv("inv","tot")||nS}"></div><div><label>Cancelled</label><input id="dInvC" type="number" value="${iv("inv","cancel")||0}"></div></div>
-    <h3>Credit notes</h3>
-    <div class="row"><div><label>From</label><input id="dCnF" value="${iv("cn","from")}" maxlength="16"></div><div><label>To</label><input id="dCnT" value="${iv("cn","to")}" maxlength="16"></div></div>
-    <div class="row"><div><label>Total issued</label><input id="dCnN" type="number" value="${iv("cn","tot")||nR}"></div><div><label>Cancelled</label><input id="dCnC" type="number" value="${iv("cn","cancel")||0}"></div></div>
-    <button class="btn alt" onclick="saveDocs()">Save documents</button>
+  <div class="card"><h2>Table 13 – Documents issued <span class="tag">all 12 types</span></h2>
+    <p style="margin:0;font-size:13px;color:var(--mute)">Imported: <b>${nS}</b> sales (invoices) · <b>${nR}</b> returns (credit notes). Add one line for each number series. Copy the first and last numbers from your Meesho invoices (Supplier Panel → Orders → download invoices). The total fills in by itself when both numbers end in digits.</p>
+    ${DB.rows.some(r=>r.inv)?`<button class="btn alt" onclick="fillDocsFromRows()">⚡ Fill from invoice numbers in my report</button>`:""}
+    <div id="docRows">${docList().map((x,i)=>`<div class="docrow">
+      <div class="dhead"><select class="dN">${DOC_TYPES.map(([n,t])=>`<option value="${n}" ${n===x.n?"selected":""}>${n}. ${t}</option>`).join("")}</select><button type="button" class="dx" onclick="delDoc(${i})" aria-label="Remove">×</button></div>
+      <div class="row"><div><label>From</label><input class="dF" value="${esc(x.from??"")}" maxlength="16" oninput="docInput(this)"></div><div><label>To</label><input class="dT" value="${esc(x.to??"")}" maxlength="16" oninput="docInput(this)"></div></div>
+      <div class="row3"><div><label>Total issued</label><input class="dTot" type="number" inputmode="numeric" value="${esc(x.tot??"")}" data-auto="0" oninput="docInput(this)"></div><div><label>Cancelled</label><input class="dC" type="number" inputmode="numeric" value="${esc(x.cancel??0)}" oninput="docInput(this)"></div><div><label>Net issued</label><div class="dNet">${Math.max(0,(+x.tot||0)-(+x.cancel||0))}</div></div></div>
+    </div>`).join("")||`<div class="empty">No documents added yet.</div>`}</div>
+    ${docIssues().map(m=>`<div class="note bad">✗ ${esc(m)}</div>`).join("")}
+    <div class="btns"><button class="btn alt" onclick="addDoc(1)">＋ Invoices</button><button class="btn alt" onclick="addDoc(5)">＋ Credit notes</button></div>
+    <button class="btn alt" onclick="addDoc(4)" style="margin-top:8px">＋ Other document (debit note, challan, voucher…)</button>
+    <button class="btn" onclick="saveDocs()">Save documents</button>
   </div>`;
   renderG3(d);
 }
